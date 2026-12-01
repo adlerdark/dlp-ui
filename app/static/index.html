@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dlp-ui</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2360a5fa' d='M12 3v11.2l4.1-4.1 1.4 1.4L12 17l-5.5-5.5 1.4-1.4 4.1 4.1V3zM4 19h16v2H4z'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 3v11.2l4.1-4.1 1.4 1.4L12 17l-5.5-5.5 1.4-1.4 4.1 4.1V3zM4 19h16v2H4z"/></svg>
+    dlp-ui
+  </div>
+  <nav class="tabs">
+    <button data-tab="download" class="active">Download</button>
+    <button data-tab="queue">Queue <span id="qcount" class="pill hidden"></span></button>
+    <button data-tab="library">Library</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <button id="verchip" class="chip" title="yt-dlp version; click for system log">yt-dlp …</button>
+</header>
+
+<main>
+<!-- ======================= DOWNLOAD ======================= -->
+<section id="tab-download" class="tab active">
+  <div id="deliver-banner" class="card banner hidden"></div>
+  <div class="card">
+    <label class="lbl" for="urls">URL(s) <span class="muted">— one per line for bulk downloads; playlists and channels work too</span></label>
+    <textarea id="urls" rows="2" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false"></textarea>
+    <div class="row gap">
+      <button id="btn-analyze" class="btn">Analyze</button>
+      <button id="btn-download" class="btn primary">Download</button>
+      <span id="url-hint" class="muted"></span>
+    </div>
+  </div>
+
+  <div id="analysis" class="card hidden"></div>
+
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <div class="lbl">What to download</div>
+        <div class="seg" id="mode">
+          <button data-v="av">Video + Audio</button>
+          <button data-v="audio">Audio only</button>
+          <button data-v="video">Video only</button>
+          <button data-v="custom">Pick formats</button>
+        </div>
+        <div class="row gap wrap mt" data-show="av video">
+          <label>Max quality
+            <select id="quality">
+              <option value="best">Best available</option><option value="2160">2160p (4K)</option>
+              <option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option>
+              <option value="480">480p</option><option value="360">360p</option>
+            </select></label>
+        </div>
+        <div class="row gap wrap mt" data-show="av video custom">
+          <label>Container
+            <select id="container"><option value="auto">Auto</option><option value="mp4">MP4</option><option value="mkv">MKV</option><option value="webm">WebM</option></select></label>
+          <label class="check"><input type="checkbox" id="compat"> Prefer H.264/AAC <span class="muted">(plays everywhere)</span></label>
+        </div>
+        <div class="row gap wrap mt" data-show="audio">
+          <label>Audio format
+            <select id="audio_format"><option value="best">Original (no re-encode)</option><option value="mp3">MP3</option><option value="m4a">M4A (AAC)</option><option value="opus">Opus</option><option value="flac">FLAC</option><option value="wav">WAV</option><option value="aac">AAC</option><option value="vorbis">Vorbis</option></select></label>
+          <label>Quality
+            <select id="audio_quality"><option value="0">Best (VBR 0)</option><option value="2">High (VBR 2)</option><option value="5">Medium (VBR 5)</option><option value="320K">320 kbps</option><option value="256K">256 kbps</option><option value="192K">192 kbps</option><option value="128K">128 kbps</option></select></label>
+        </div>
+        <div class="mt" data-show="custom">
+          <label class="block">Format selector <span class="muted">— pick rows after Analyze, or type one (e.g. <code>137+140</code>, <code>bv*[vcodec^=avc]+ba</code>)</span>
+            <input id="format" type="text" placeholder="bv*+ba/b" spellcheck="false"></label>
+        </div>
+      </div>
+      <div>
+        <div class="lbl">Save to</div>
+        <div class="seg" id="deliver"><button data-v="server">Server</button><button data-v="client">This computer</button><button data-v="both">Both</button></div>
+        <div id="deliver-note" class="muted small mt"></div>
+        <div class="row gap mt" id="server-folder-row">
+          <span class="prefix">/downloads/</span>
+          <input id="folder" type="text" placeholder="(root)" spellcheck="false">
+          <button class="btn" id="btn-folder">Browse…</button>
+        </div>
+        <label class="block mt">Filename template <a href="https://github.com/yt-dlp/yt-dlp#output-template" target="_blank" class="muted">(docs)</a>
+          <input id="template" type="text" spellcheck="false"></label>
+        <label class="check mt"><input type="checkbox" id="playlist_folder"> Put playlists in their own sub-folder, numbered</label>
+      </div>
+    </div>
+
+    <details class="more" id="more">
+      <summary>More options</summary>
+      <div class="grid3">
+        <fieldset><legend>Metadata &amp; extras</legend>
+          <label class="check"><input type="checkbox" id="embed_metadata"> Embed metadata (title, artist, date)</label>
+          <label class="check"><input type="checkbox" id="embed_thumbnail"> Embed thumbnail / cover art</label>
+          <label class="check"><input type="checkbox" id="embed_chapters"> Embed chapters</label>
+          <label class="check"><input type="checkbox" id="write_thumbnail"> Save thumbnail as image file</label>
+          <label class="check"><input type="checkbox" id="write_info_json"> Save .info.json</label>
+          <label class="check"><input type="checkbox" id="write_description"> Save description</label>
+          <label class="check"><input type="checkbox" id="keep_original"> Keep original files after conversion</label>
+        </fieldset>
+        <fieldset><legend>Subtitles</legend>
+          <label class="check"><input type="checkbox" id="subs"> Download subtitles</label>
+          <label class="block">Languages <input id="sub_langs" type="text" placeholder="en.*,es" spellcheck="false"></label>
+          <label class="check"><input type="checkbox" id="auto_subs"> Include auto-generated captions</label>
+          <label class="check"><input type="checkbox" id="embed_subs"> Embed into video</label>
+          <label class="block">Convert to
+            <select id="sub_format"><option value="">Keep original</option><option value="srt">SRT</option><option value="vtt">VTT</option><option value="ass">ASS</option></select></label>
+        </fieldset>
+        <fieldset><legend>SponsorBlock</legend>
+          <div class="seg small" id="sponsorblock"><button data-v="off">Off</button><button data-v="mark">Mark as chapters</button><button data-v="remove">Cut out</button></div>
+          <div id="sb-cats" class="cats mt"></div>
+        </fieldset>
+        <fieldset><legend>Trim &amp; split</legend>
+          <label class="block">Download only sections <span class="muted">(e.g. <code>1:00-2:30</code>, comma-separated; <code>chapter-name-regex</code> without *)</span>
+            <input id="sections" type="text" placeholder="0:30-1:45" spellcheck="false"></label>
+          <label class="check"><input type="checkbox" id="force_keyframes"> Precise cuts (re-encode at cut points)</label>
+          <label class="check"><input type="checkbox" id="split_chapters"> Split into one file per chapter</label>
+        </fieldset>
+        <fieldset><legend>Playlists &amp; channels</legend>
+          <label class="block">Items <span class="muted">(e.g. <code>1-10,15,-5:</code>)</span><input id="playlist_items" type="text" spellcheck="false"></label>
+          <label class="check"><input type="checkbox" id="no_playlist"> Only the video, ignore playlist in URL</label>
+          <label class="check"><input type="checkbox" id="playlist_reverse"> Reverse order</label>
+          <label class="check"><input type="checkbox" id="playlist_random"> Random order</label>
+          <div class="row gap">
+            <label>Max downloads <input id="max_downloads" type="number" min="1" class="w6"></label>
+            <label>Uploaded after <input id="date_after" type="date"></label>
+          </div>
+          <label class="block">Match filter <span class="muted">(e.g. <code>duration&lt;600 &amp; !is_live</code>)</span><input id="match_filter" type="text" spellcheck="false"></label>
+        </fieldset>
+        <fieldset><legend>Network &amp; history</legend>
+          <label class="block">Rate limit <span class="muted">(e.g. <code>5M</code>)</span><input id="rate_limit" type="text" class="w8"></label>
+          <label class="check"><input type="checkbox" id="use_archive"> Skip anything already downloaded (archive)</label>
+          <label class="check"><input type="checkbox" id="verbose"> Verbose log (<code>-v</code>)</label>
+        </fieldset>
+      </div>
+      <label class="block mt">Extra yt-dlp arguments
+        <div class="row gap"><input id="extra_args" type="text" placeholder="--some-option value" spellcheck="false"><button class="btn" id="btn-explore">Explore all options…</button></div>
+      </label>
+      <div class="row gap mt"><button class="btn" id="btn-save-client-defaults">Save as defaults for this browser</button><button class="btn" id="btn-save-defaults">Save as defaults for everyone (server)</button><button class="btn ghost" id="btn-reset-form">Reset to defaults</button></div>
+    </details>
+
+    <div class="cmd mt"><span class="muted">Command:</span> <code id="cmd-preview"></code></div>
+  </div>
+
+  <div class="card">
+    <div class="row between"><h3>Recent</h3><button class="btn ghost" data-goto="queue">View full queue →</button></div>
+    <div id="recent" class="joblist"></div>
+  </div>
+</section>
+
+<!-- ======================= QUEUE ======================= -->
+<section id="tab-queue" class="tab">
+  <div class="card">
+    <div class="row between wrap gap">
+      <div class="seg" id="qfilter"><button data-v="all" class="on">All</button><button data-v="active">Active</button><button data-v="done">Done</button><button data-v="failed">Failed</button></div>
+      <div class="row gap">
+        <button class="btn" data-clear="finished">Clear finished</button>
+        <button class="btn" data-clear="failed">Clear failed</button>
+        <button class="btn" id="btn-retry-failed">Retry failed</button>
+      </div>
+    </div>
+  </div>
+  <div id="joblist" class="joblist"></div>
+</section>
+
+<!-- ======================= LIBRARY ======================= -->
+<section id="tab-library" class="tab">
+  <div class="card">
+    <div class="row between wrap gap">
+      <div id="crumbs" class="crumbs"></div>
+      <div class="row gap"><input id="lib-filter" type="search" placeholder="Filter…"><button class="btn" id="btn-lib-refresh">Refresh</button></div>
+    </div>
+    <div id="lib" class="lib mt"></div>
+    <div id="disk" class="muted small mt"></div>
+  </div>
+</section>
+
+<!-- ======================= SETTINGS ======================= -->
+<section id="tab-settings" class="tab">
+  <div class="grid2">
+    <div class="card">
+      <h3>Saving</h3>
+      <label class="block">Default folder
+        <div class="row gap"><span class="prefix">/downloads/</span><input id="s-default_folder" type="text" placeholder="(root)"><button class="btn" id="btn-s-folder">Browse…</button></div></label>
+      <label class="block">Default filename template<input id="s-output_template" type="text" spellcheck="false"></label>
+      <label class="block">Playlist sub-folder prefix<input id="s-playlist_prefix" type="text" spellcheck="false"></label>
+      <label class="check"><input type="checkbox" id="s-restrict_filenames"> Restrict filenames to ASCII, no spaces</label>
+      <h3 class="mt2">Downloads</h3>
+      <label>Simultaneous downloads <input id="s-concurrency" type="number" min="1" max="10" class="w6"></label>
+      <label class="block">Global rate limit <input id="s-rate_limit" type="text" placeholder="e.g. 10M" class="w8"></label>
+      <label class="block">Proxy <input id="s-proxy" type="text" placeholder="socks5://host:1080"></label>
+      <label class="block">Extra args for every download <input id="s-default_extra_args" type="text" spellcheck="false"></label>
+      <label class="check"><input type="checkbox" id="s-use_archive"> Use download archive by default</label>
+      <label class="check"><input type="checkbox" id="s-verbose"> Always verbose logs</label>
+      <div class="row gap mt"><button class="btn primary" id="btn-save-settings">Save settings</button><span id="s-saved" class="muted"></span></div>
+    </div>
+    <div class="card">
+      <h3>yt-dlp updates</h3>
+      <div id="versions" class="kv"></div>
+      <label class="check"><input type="checkbox" id="s-auto_update"> Automatically keep yt-dlp up to date</label>
+      <div class="row gap wrap">
+        <label>Check every <input id="s-update_interval_hours" type="number" min="0.5" step="0.5" class="w6"> hours</label>
+        <label>Channel <select id="s-update_channel"><option value="stable">Stable</option><option value="nightly">Nightly (fixes land sooner)</option></select></label>
+      </div>
+      <div class="row gap mt"><button class="btn" id="btn-update">Check for update now</button><span id="upd-result" class="muted small"></span></div>
+      <h3 class="mt2">Cookies</h3>
+      <p class="muted small">Upload a Netscape-format <code>cookies.txt</code> (e.g. from a "Get cookies.txt" browser extension) to download age-restricted, members-only or private content, or to get past "confirm you're not a bot" checks.</p>
+      <div class="row gap"><span id="cookie-state" class="muted"></span><input type="file" id="cookie-file" accept=".txt,text/plain" class="hidden"><button class="btn" id="btn-cookie-up">Upload cookies.txt</button><button class="btn ghost" id="btn-cookie-del">Remove</button></div>
+      <label class="check mt"><input type="checkbox" id="s-use_cookies"> Use cookies when present</label>
+      <h3 class="mt2">Download archive</h3>
+      <div class="row gap"><span id="archive-state" class="muted"></span><button class="btn ghost" id="btn-archive-clear">Clear archive</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>This browser <span class="muted small">— saved only on this device; overrides the server defaults above</span></h3>
+    <div class="grid2">
+      <div>
+        <div class="lbl">Default "Save to"</div>
+        <div class="seg" id="c-deliver"><button data-v="">Use server default</button><button data-v="server">Server</button><button data-v="client">This computer</button><button data-v="both">Both</button></div>
+        <label class="check mt"><input type="checkbox" id="c-folder-on"> Use a different default server folder on this browser</label>
+        <div class="row gap"><span class="prefix">/downloads/</span><input id="c-folder" type="text" placeholder="(root)"><button class="btn" id="btn-c-folder">Browse…</button></div>
+        <div class="row gap mt"><span id="c-form-state" class="muted small"></span><button class="btn small ghost" id="btn-c-form-clear">Clear browser option defaults</button></div>
+      </div>
+      <div>
+        <div class="lbl">Saving to this computer</div>
+        <label class="check"><input type="checkbox" id="c-asksave"> Always ask where to save (Save As dialog)</label>
+        <div id="c-ask-state" class="muted small"></div>
+        <label class="check mt"><input type="checkbox" id="c-autosave"> When “Always ask” is off: start the transfer automatically when it’s ready</label>
+        <div class="row gap mt"><button class="btn" id="btn-c-dir" title="Only used when “Always ask” is off">Choose a fixed folder instead…</button><button class="btn ghost" id="btn-c-dir-forget">Forget</button></div>
+        <div id="c-dir-state" class="muted small mt"></div>
+        <label class="block">Server keeps "This computer"-only copies for <input id="s-client_retention_hours" type="number" min="1" class="w6"> hours <span class="muted">(server setting)</span></label>
+      </div>
+    </div>
+    <div class="row gap mt"><button class="btn primary" id="btn-save-client">Save browser settings</button></div>
+  </div>
+  <div class="card">
+    <details id="syslog-box"><summary>System log</summary><pre id="syslog" class="log"></pre></details>
+  </div>
+</section>
+</main>
+
+<!-- folder picker -->
+<dialog id="dlg-folder" class="dlg">
+  <div class="dlg-head"><h3>Choose folder</h3><button class="x" data-close>&times;</button></div>
+  <div id="fp-crumbs" class="crumbs"></div>
+  <div id="fp-list" class="fp-list"></div>
+  <div class="row gap mt"><input id="fp-new" type="text" placeholder="New folder name"><button class="btn" id="fp-mk">Create</button></div>
+  <div class="row gap end mt"><button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="fp-ok">Use this folder</button></div>
+</dialog>
+
+<!-- options explorer -->
+<dialog id="dlg-opts" class="dlg wide">
+  <div class="dlg-head"><h3>All yt-dlp options <span id="ox-ver" class="muted small"></span></h3><button class="x" data-close>&times;</button></div>
+  <div class="row gap"><input id="ox-search" type="search" placeholder="Search options, e.g. 'sleep', 'proxy', 'thumbnail'…" autofocus></div>
+  <div id="ox-groups" class="ox-groups"></div>
+  <div class="ox-foot">
+    <code id="ox-args" class="cmdline"></code>
+    <div class="row gap end"><button class="btn ghost" id="ox-clear">Clear selection</button><button class="btn primary" id="ox-apply">Add to extra arguments</button></div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

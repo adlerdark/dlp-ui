@@ -1,0 +1,35 @@
+# dlp-ui - Portainer stack (Stacks -> Add stack -> Web editor), or `docker compose -f portainer-stack.yml up -d`.
+#
+# The image comes ready-made from GitHub's registry (ghcr.io/adlerdark/dlp-ui). To upgrade:
+# Portainer -> the stack -> Update the stack with "Re-pull image" on (compose: docker compose pull && up -d).
+# yt-dlp itself updates inside the container, so re-pulling is only needed for ffmpeg/Deno/app changes.
+#
+# Folders this assumes (change the paths below to yours - use full paths, not ~):
+#   /home/YOU/docker/dlp-ui/config      settings, job history, logs, cookies.txt, caches
+#   /home/YOU/docker/dlp-ui/downloads   where downloaded files are saved
+#
+# Optional basic auth: set AUTH_USER / AUTH_PASS under "Environment variables" (Portainer)
+# or in a .env file next to this one (compose). Leave empty to disable.
+#
+# After deploying, open http://<host>:8282
+services:
+  dlp-ui:
+    image: ghcr.io/adlerdark/dlp-ui:latest
+    container_name: dlp-ui
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      - "8282:8282"                                  # host port : container port
+    environment:
+      - PUID=1000                                    # owner of downloaded files: id -u
+      - PGID=1000                                    #                            id -g
+      - TZ=America/New_York
+      - AUTH_USER=${AUTH_USER:-}
+      - AUTH_PASS=${AUTH_PASS:-}
+    volumes:
+      - /home/YOU/docker/dlp-ui/config:/config       # <- your config folder
+      - /home/YOU/docker/dlp-ui/downloads:/downloads # <- your downloads folder

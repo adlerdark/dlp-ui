@@ -1,0 +1,18 @@
+services:
+  dlp-ui:
+    build: .
+    image: dlp-ui:latest
+    container_name: dlp-ui
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8282}:8282"
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-America/New_York}
+      # Optional HTTP basic auth (leave empty to disable)
+      - AUTH_USER=${AUTH_USER:-}
+      - AUTH_PASS=${AUTH_PASS:-}
+    volumes:
+      - ./config:/config
+      - ${DOWNLOAD_PATH:-./downloads}:/downloads

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local settings and secrets
+.env
+
+# Runtime data (settings, job history, logs, cookies, downloads)
+config/
+downloads/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
