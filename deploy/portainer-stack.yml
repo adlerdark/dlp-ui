@@ -1,20 +1,20 @@
 # dlp-ui - Portainer stack (Stacks -> Add stack -> Web editor), or `docker compose -f portainer-stack.yml up -d`.
 #
-# The image comes ready-made from GitHub's registry (ghcr.io/adlerdark/dlp-ui). To upgrade:
-# Portainer -> the stack -> Update the stack with "Re-pull image" on (compose: docker compose pull && up -d).
-# yt-dlp itself updates inside the container, so re-pulling is only needed for ffmpeg/Deno/app changes.
+# Runs straight from a checkout on the server, like lustr: the app folder is mounted over /app,
+# so edits to the code are live with no rebuild and no pull.
+#   - app/static/* (HTML/JS/CSS): live on the next browser refresh
+#   - app/*.py: the server restarts itself within a second or two (RELOAD=1).
+#     Downloads running at that moment are interrupted; Retry resumes them.
 #
-# Folders this assumes (change the paths below to yours - use full paths, not ~):
-#   /home/YOU/docker/dlp-ui/config      settings, job history, logs, cookies.txt, caches
-#   /home/YOU/docker/dlp-ui/downloads   where downloaded files are saved
+# One-time setup (and again only when Dockerfile, entrypoint.sh or requirements.txt change):
+#   cd /home/YOU/docker/dlp-ui && docker build -t dlp-ui:latest .
+#   then Portainer -> the stack -> Update the stack.
 #
-# Optional basic auth: set AUTH_USER / AUTH_PASS under "Environment variables" (Portainer)
-# or in a .env file next to this one (compose). Leave empty to disable.
-#
-# After deploying, open http://<host>:8282
+# Change /home/YOU/docker/dlp-ui below to where you cloned the repo (full paths, not ~).
+# Optional basic auth: set AUTH_USER / AUTH_PASS under "Environment variables".
 services:
   dlp-ui:
-    image: ghcr.io/adlerdark/dlp-ui:latest
+    image: dlp-ui:latest                             # built locally from the checkout (see above)
     container_name: dlp-ui
     restart: unless-stopped
     logging:
@@ -28,8 +28,10 @@ services:
       - PUID=1000                                    # owner of downloaded files: id -u
       - PGID=1000                                    #                            id -g
       - TZ=America/New_York
+      - RELOAD=1                                     # auto-restart on .py changes
       - AUTH_USER=${AUTH_USER:-}
       - AUTH_PASS=${AUTH_PASS:-}
     volumes:
-      - /home/YOU/docker/dlp-ui/config:/config       # <- your config folder
-      - /home/YOU/docker/dlp-ui/downloads:/downloads # <- your downloads folder
+      - /home/YOU/docker/dlp-ui/app:/app             # <- live source code
+      - /home/YOU/docker/dlp-ui/config:/config       # <- settings, job history, logs, cookies
+      - /home/YOU/docker/dlp-ui/downloads:/downloads # <- where downloads are saved

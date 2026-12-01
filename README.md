@@ -9,14 +9,14 @@ The image contains:
 
 ## Run
 
-### Portainer (prebuilt image)
+### Portainer (live from a server checkout)
 
-The image is published to `ghcr.io/adlerdark/dlp-ui` (amd64 and arm64) on every push to `main` and rebuilt weekly.
+The stack runs a locally built image with the repo's `app/` folder mounted over `/app`, so code edits on the server take effect immediately: static files on refresh, Python files via auto-reload (`RELOAD=1`).
 
-1. Create the host folders, e.g. `mkdir -p ~/docker/dlp-ui/{config,downloads}`.
-2. Portainer -> **Stacks -> Add stack -> Web editor**, paste [`deploy/portainer-stack.yml`](deploy/portainer-stack.yml), and change the `/home/YOU/...` paths (and PUID/PGID) to yours.
-3. Optional: add `AUTH_USER` / `AUTH_PASS` under **Environment variables**.
-4. Deploy. To upgrade later: the stack -> **Update the stack** with **Re-pull image** on.
+1. Clone the repo on the server and build the image once: `docker build -t dlp-ui:latest .`
+2. `mkdir -p config downloads` in the checkout.
+3. Portainer -> **Stacks -> Add stack -> Web editor**, paste [`deploy/portainer-stack.yml`](deploy/portainer-stack.yml), and change the `/home/YOU/...` paths (and PUID/PGID) to yours.
+4. Deploy. Rebuild the image (and update the stack) only when `Dockerfile`, `entrypoint.sh` or `requirements.txt` change.
 
 ### Docker Compose (build locally)
 
@@ -51,4 +51,4 @@ Open `http://<server>:8282`.
 ## Notes
 
 - Anyone who can reach the UI can run any yt-dlp option, including `--exec`. Keep it on your LAN, or behind a reverse proxy or VPN with auth.
-- The published image is rebuilt weekly to refresh ffmpeg, Deno and Python; re-pull the stack to pick that up. If you build locally, run `docker compose build --pull && docker compose up -d` now and then. yt-dlp keeps itself current between rebuilds either way.
+- Rebuild now and then (`docker build --pull -t dlp-ui:latest .`, then update the stack) to refresh ffmpeg, Deno and Python. yt-dlp keeps itself current between rebuilds either way.

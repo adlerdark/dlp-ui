@@ -12,5 +12,9 @@ for d in /opt/venv /config; do
 done
 chown "$PUID:$PGID" /downloads 2>/dev/null || true
 umask "${UMASK:-002}"
+# RELOAD=1: restart the server whenever a .py file under /app changes
+# (for running with the source folder bind-mounted over /app).
+RELOAD_ARGS=""
+[ "${RELOAD:-0}" = "1" ] && RELOAD_ARGS="--reload --reload-dir /app"
 exec setpriv --reuid="$PUID" --regid="$PGID" --clear-groups \
-  /usr/local/bin/python -m uvicorn main:app --host 0.0.0.0 --port 8282 --no-access-log
+  /usr/local/bin/python -m uvicorn main:app --host 0.0.0.0 --port 8282 --no-access-log $RELOAD_ARGS
